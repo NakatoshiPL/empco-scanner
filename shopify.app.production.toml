@@ -1,0 +1,32 @@
+# Konfiguracja produkcyjna — użyj: shopify app config use production
+# Po wdrożeniu na hosting zamień REPLACE_WITH_YOUR_HOSTING_URL na prawdziwy URL (HTTPS).
+
+client_id = "d46b3338ee5a821f56243643b9bd869a"
+name = "empco-scanner"
+handle = "empco-scanner"
+application_url = "https://REPLACE_WITH_YOUR_HOSTING_URL"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = false
+include_config_on_deploy = true
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+[access_scopes]
+scopes = "read_products,read_inventory,write_inventory"
+
+[auth]
+redirect_urls = [
+  "https://REPLACE_WITH_YOUR_HOSTING_URL/auth/callback",
+  "https://REPLACE_WITH_YOUR_HOSTING_URL/auth/shopify/callback",
+]

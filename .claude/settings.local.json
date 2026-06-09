@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "PowerShell($utf8NoBom = New-Object System.Text.UTF8Encoding $false; [System.IO.File]::WriteAllText\\(\"C:\\\\Users\\\\subde\\\\empco-scanner\\\\.npmrc\", \"legacy-peer-deps=true`n\", $utf8NoBom\\); $b=[System.IO.File]::ReadAllBytes\\(\"C:\\\\Users\\\\subde\\\\empco-scanner\\\\.npmrc\"\\); \"New bytes: $\\($b.Length\\)\"; \"First 8 hex: \" + \\(\\($b[0..7] | ForEach-Object { $_.ToString\\('X2'\\) }\\) -join ' '\\))",
+      "Bash(powershell -Command \"Get-ChildItem -Path app -Recurse -File | Select-Object -ExpandProperty FullName\")",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx prisma *)",
+      "PowerShell(npx tsc --noEmit -p tsconfig.json)"
+    ]
+  }
+}

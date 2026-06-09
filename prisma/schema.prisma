@@ -1,0 +1,97 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model ScannedProduct {
+  id        String   @id @default(uuid())
+
+  // Wielodostępność — do której instalacji sklepu należy skan.
+  // Trzymamy domenę sklepu tak samo jak w Session.shop, by łatwo filtrować.
+  shop      String
+
+  // Dane z fizycznego skanu
+  barcode   String?  // kod kreskowy (EAN/UPC) odczytany ze skanera
+  sku       String?  // SKU jeśli różni się od kodu kreskowego
+  name      String?  // nazwa produktu (z Shopify lub wpisana ręcznie)
+  quantity  Int      @default(1) // ile sztuk zeskanowano
+
+  // Status przetwarzania skanu (String zamiast enumu w Prisma).
+  // Sugerowane wartości: "pending" | "matched" | "not_found" | "error"
+  status    String   @default("pending")
+
+  // Powiązanie z Shopify (przechowujemy GID-y, np. "gid://shopify/Product/123")
+  shopifyProductId String?
+  shopifyVariantId String?
+
+  // Snapshot stanu magazynowego z Shopify (pobierany przy skanie) — pozwala
+  // porównać stan faktyczny (quantity) ze systemowym i zapisać korektę.
+  systemQuantity    Int?      // stan "on_hand" w Shopify w chwili skanu (dana lokalizacja)
+  inventoryItemId   String?   // GID InventoryItem — potrzebny do inventorySetQuantities
+  locationId        String?   // GID lokalizacji, której dotyczy stan
+  inventorySyncedAt DateTime? // kiedy zapisano policzony stan z powrotem do Shopify
+
+  // Metadane czasowe
+  scannedAt DateTime @default(now()) // moment fizycznego skanu
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Opcjonalne powiązanie z partią skanowania
+  scanSessionId String?
+  scanSession   ScanSession? @relation(fields: [scanSessionId], references: [id], onDelete: SetNull)
+
+  // Indeksy pod typowe zapytania
+  @@index([shop])
+  @@index([shop, barcode])
+  @@index([shop, status])
+  @@index([scanSessionId])
+
+  // Liczenie sztuk per partia: w obrębie jednej partii dany kod może wystąpić
+  // tylko raz (kolejne skany zwiększają quantity). Ten sam kod w różnych
+  // partiach to osobne liczniki, bo scanSessionId jest wtedy inne.
+  // Wartości NULL w unikalnym indeksie nie kolidują ze sobą (stare skany bez partii).
+  @@unique([scanSessionId, barcode])
+}
+
+model ScanSession {
+  id        String   @id @default(uuid())
+  shop      String
+  label     String?  // np. "Dostawa 2026-06-04" / nazwa inwentaryzacji
+  status    String   @default("open") // "open" | "closed"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products  ScannedProduct[]
+
+  @@index([shop])
+}

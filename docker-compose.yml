@@ -1,0 +1,18 @@
+# Lokalna baza PostgreSQL do developmentu (po migracji z SQLite).
+# Uruchom: docker compose up -d
+# DATABASE_URL w .env: postgresql://empco:empco@localhost:5432/empco_scanner
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: empco
+      POSTGRES_PASSWORD: empco
+      POSTGRES_DB: empco_scanner
+    volumes:
+      - empco_pgdata:/var/lib/postgresql/data
+
+volumes:
+  empco_pgdata:
